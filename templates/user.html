@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" type="text/css" href="/static/style2.css">
+</head>
+<body>
+    <h1>Bem-vindo, {{ usuario }}!</h1>
+    <p>Você está logado com sucesso.</p>
+    <form action="/deletar" method="post">
+        <button type="submit">Deletar Usuário</button>
+    </form>
+</body>
