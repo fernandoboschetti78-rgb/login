@@ -26,6 +26,10 @@ button:hover {
 }
 .delete {
     background-color: #f51101;
+    padding: 10px 20px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
 }
 
 .delete:hover {

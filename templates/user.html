@@ -8,7 +8,25 @@
 <body>
     <h1>Bem-vindo, {{ usuario }}!</h1>
     <p>Você está logado com sucesso.</p>
+    <form action="/enviar_MSG" method="post">
+        <label for="msg">mensagem:</label>
+        <input type="text" id="msg" name="msg" required><br><br>
+        <button type="submit">Enviar Mensagem</button>
+    </form>
     <form action="/deletar" method="post">
         <button type="submit" class="delete">Deletar Usuário</button>
     </form>
+
+    <hr>
+
+    <h3>Mensagens Recebidas:</h3>
+    {% if mensagens %}
+        {%for usuario, menssagem in mensagens %}
+            <div>
+                <p><strong>{{ usuario }}:</strong> {{ menssagem }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Nenhuma mensagem recebida.</p>
+    {% endif %}
 </body>

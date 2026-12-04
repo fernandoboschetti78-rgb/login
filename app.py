@@ -1,33 +1,31 @@
-#simulador de login e senha com flask e sqlite3
+# Simulador de login e senha com Flask e SQLite3
 import os
 from dotenv import load_dotenv
 import sqlite3 as sq
 from flask import Flask, redirect, render_template, session, request, url_for
+
 load_dotenv("senha.env")
 secret_key = os.getenv("SECRET_KEY")
-
 
 app = Flask(__name__)
 app.secret_key = secret_key
 
-#pega a senha de um .env
 
-@app.route("/", methods=["get", "post"])
+@app.route("/", methods=["GET", "POST"])
 def index():
     texto = session.pop("sucesso", "")
     texto2 = session.pop("error", "")
     return render_template("index.html", texto=texto, texto2=texto2)
 
-    # apenas o iniciador do site
 
-@app.route("/gerar_usr", methods=["post"])
+@app.route("/gerar_usr", methods=["POST"])
 def gerar_usr():
     usr = request.form.get("usr")
     senha = request.form.get("senha")
     if usr and senha:
         con = sq.connect("usr")
         cur = con.cursor()
-        cur.execute("select user from users")
+        cur.execute("SELECT user FROM users")
         existing_users = cur.fetchall()
         if (usr,) in existing_users:
             con.close()
@@ -39,10 +37,10 @@ def gerar_usr():
             con.close()
             session["sucesso"] = "Usuário criado com sucesso"
         return redirect("/")
+    return redirect("/")
 
-    # gera o usuario e senha no banco de dados, caso o usuario ja exista, ele retorna uma mensagem de erro
 
-@app.route("/entrar", methods=["post"])
+@app.route("/entrar", methods=["POST"])
 def entrar():
     usr = request.form.get("usr")
     senha = request.form.get("senha")
@@ -56,34 +54,59 @@ def entrar():
             session["user"] = user[0]
             return redirect(url_for("user", usuario=user[0]))
         else:
-            session["error"] = "nome de usuario ou senha incorretos"
+            session["error"] = "Nome de usuário ou senha incorretos"
             return redirect("/")
+    return redirect("/")
 
-    # verifica se o usuario e senha existem no banco de dados, caso existam, ele redireciona para a pagina do usuario, caso contrario, ele retorna uma mensagem de erro 
 
-@app.route("/user", methods=["get"])
+@app.route("/user", methods=["GET"])
 def user():
-    usuario = session.pop("user", "")
-    session["user2"] = usuario
-    
-    if not usuario:
+    usuario = session.get("user")
+    usuario_url = request.args.get("usuario")
+
+    if not usuario or usuario != usuario_url:
+        session["error"] = "Acesso não autorizado"
         return redirect("/")
-    return render_template("user.html", usuario=usuario)
 
-# pagina do usuario, caso o usuario nao esteja logado, ele redireciona para a pagina inicial
-
-@app.route("/deletar", methods=["post"])
-def delete_usr():
     con = sq.connect("usr")
     cur = con.cursor()
-
-    alvo = session.pop("user2", "")
-
-    cur.execute("DELETE FROM users WHERE user=?", (alvo,))
-    con.commit()
+    cur.execute("SELECT usuario, menssagem FROM mural ORDER BY id DESC")
+    mensagens = cur.fetchall()
     con.close()
 
+    return render_template("user.html", usuario=usuario, mensagens=mensagens)
+
+
+@app.route("/deletar", methods=["POST"])
+def delete_usr():
+    alvo = session.pop("user", "")
+    if alvo:
+        con = sq.connect("usr")
+        cur = con.cursor()
+        cur.execute("DELETE FROM users WHERE user=?", (alvo,))
+        con.commit()
+        con.close()
     return redirect("/")
+
+
+@app.route("/enviar_MSG", methods=["POST"])
+def enviar_MSG():
+    msg = request.form.get("msg")
+    usuario = session.get("user")
+
+    if not usuario:
+        session["error"] = "Acesso não autorizado"
+        return redirect("/")
+
+    if msg:
+        con = sq.connect("usr")
+        cur = con.cursor()
+        cur.execute("INSERT INTO mural (usuario, menssagem) VALUES (?, ?)", (usuario, msg))
+        con.commit()
+        con.close()
+
+    return redirect(url_for("user", usuario=usuario))
+
 
 if __name__ == "__main__":
     app.run(debug=True)
