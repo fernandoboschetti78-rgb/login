@@ -14,8 +14,9 @@ app.secret_key = secret_key
 
 @app.route("/", methods=["get", "post"])
 def index():
-    texto = session.pop("user", "")
-    return render_template("index.html", texto=texto)
+    texto = session.pop("sucesso", "")
+    texto2 = session.pop("error", "")
+    return render_template("index.html", texto=texto, texto2=texto2)
 
     # apenas o iniciador do site
 
@@ -30,13 +31,13 @@ def gerar_usr():
         existing_users = cur.fetchall()
         if (usr,) in existing_users:
             con.close()
-            session["user"] = "Usuário já existe"
+            session["error"] = "Usuário já existe"
             return redirect("/")
         else:
             cur.execute("INSERT INTO users (senha, user) VALUES (?, ?)", (senha, usr))
             con.commit()
             con.close()
-            session["user"] = "Usuário criado com sucesso"
+            session["sucesso"] = "Usuário criado com sucesso"
         return redirect("/")
 
     # gera o usuario e senha no banco de dados, caso o usuario ja exista, ele retorna uma mensagem de erro
@@ -55,7 +56,7 @@ def entrar():
             session["user"] = user[0]
             return redirect(url_for("user", usuario=user[0]))
 
-    session["user"] = "nome de usuario ou senha incorretos"
+    session["error"] = "nome de usuario ou senha incorretos"
     return redirect("/")
 
     # verifica se o usuario e senha existem no banco de dados, caso existam, ele redireciona para a pagina do usuario, caso contrario, ele retorna uma mensagem de erro 
