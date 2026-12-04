@@ -87,7 +87,7 @@ def mensagens_json():
 
     con = sq.connect("usr")
     cur = con.cursor()
-    cur.execute("SELECT id, usuario, menssagem FROM mural ORDER BY id DESC")
+    cur.execute("SELECT id, usuario, menssagem FROM mural ORDER BY id ASC")
     linhas = cur.fetchall()
     con.close()
 
