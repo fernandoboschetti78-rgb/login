@@ -55,9 +55,9 @@ def entrar():
         if user:
             session["user"] = user[0]
             return redirect(url_for("user", usuario=user[0]))
-
-    session["error"] = "nome de usuario ou senha incorretos"
-    return redirect("/")
+        else:
+            session["error"] = "nome de usuario ou senha incorretos"
+            return redirect("/")
 
     # verifica se o usuario e senha existem no banco de dados, caso existam, ele redireciona para a pagina do usuario, caso contrario, ele retorna uma mensagem de erro 
 
