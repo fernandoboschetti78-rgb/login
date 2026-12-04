@@ -36,6 +36,7 @@ def gerar_usr():
             cur.execute("INSERT INTO users (senha, user) VALUES (?, ?)", (senha, usr))
             con.commit()
             con.close()
+            session["user"] = "Usuário criado com sucesso"
         return redirect("/")
 
     # gera o usuario e senha no banco de dados, caso o usuario ja exista, ele retorna uma mensagem de erro
