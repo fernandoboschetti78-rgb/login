@@ -10,7 +10,7 @@ secret_key = os.getenv("SECRET_KEY")
 app = Flask(__name__)
 app.secret_key = secret_key
 
-# esse projeto vai direto ao github ent n precisa de senha forte, mas se for pra produção, use uma senha forte e segura
+#pega a senha de um .env
 
 @app.route("/", methods=["get", "post"])
 def index():
