@@ -19,14 +19,57 @@
 
     <hr>
 
-    <h3>Mensagens Recebidas:</h3>
-    {% if mensagens %}
-        {%for usuario, menssagem in mensagens %}
-            <div>
-                <p><strong>{{ usuario }}:</strong> {{ menssagem }}</p>
-            </div>
-        {% endfor %}
-    {% else %}
-        <p>Nenhuma mensagem recebida.</p>
-    {% endif %}
+    <div id="mural-box">
+        <h3>Mensagens Recebidas:</h3>
+        {% if mensagens %}
+            {% for usuario, menssagem in mensagens %}
+                <div>
+                    <p><strong>{{ usuario }}:</strong> {{ menssagem }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>Nenhuma mensagem recebida.</p>
+        {% endif %}
+    </div>
+
+    <script>
+    const usuarioParam = new URLSearchParams(window.location.search).get("usuario");
+
+    function escaparTexto(valor) {
+        return String(valor)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;");
+    }
+
+    async function buscarMensagens() {
+        if (!usuarioParam) return;
+
+        try {
+            const resposta = await fetch(`/mensagens_json?usuario=${encodeURIComponent(usuarioParam)}`);
+            if (!resposta.ok) return;
+
+            const data = await resposta.json();
+            const lista = data.mensagens || [];
+            const box = document.getElementById("mural-box");
+            if (!box) return;
+
+            let conteudo = "<h3>Mensagens Recebidas:</h3>";
+            if (lista.length === 0) {
+                conteudo += "<p>Nenhuma mensagem recebida.</p>";
+            } else {
+                for (const item of lista) {
+                    conteudo += `<div><p><strong>${escaparTexto(item.usuario)}:</strong> ${escaparTexto(item.menssagem)}</p></div>`;
+                }
+            }
+            box.innerHTML = conteudo;
+        } catch (erro) {
+            // Ignora falha momentânea de rede
+        }
+    }
+
+    setInterval(buscarMensagens, 3000);
+    </script>
 </body>
+</html>

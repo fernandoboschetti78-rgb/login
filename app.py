@@ -1,8 +1,8 @@
-# Simulador de login e senha com Flask e SQLite3
+# chat em tempo real com login e senha
 import os
 from dotenv import load_dotenv
 import sqlite3 as sq
-from flask import Flask, redirect, render_template, session, request, url_for
+from flask import Flask, redirect, render_template, session, request, url_for, jsonify
 
 load_dotenv("senha.env")
 secret_key = os.getenv("SECRET_KEY")
@@ -75,6 +75,27 @@ def user():
     con.close()
 
     return render_template("user.html", usuario=usuario, mensagens=mensagens)
+
+
+@app.route("/mensagens_json", methods=["GET"])
+def mensagens_json():
+    usuario = session.get("user")
+    usuario_url = request.args.get("usuario")
+
+    if not usuario or usuario != usuario_url:
+        return jsonify({"erro": "Acesso não autorizado"}), 401
+
+    con = sq.connect("usr")
+    cur = con.cursor()
+    cur.execute("SELECT id, usuario, menssagem FROM mural ORDER BY id DESC")
+    linhas = cur.fetchall()
+    con.close()
+
+    dados = [
+        {"id": linha[0], "usuario": linha[1], "menssagem": linha[2]}
+        for linha in linhas
+    ]
+    return jsonify({"mensagens": dados})
 
 
 @app.route("/deletar", methods=["POST"])
