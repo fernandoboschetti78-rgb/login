@@ -70,7 +70,7 @@ def user():
 
     con = sq.connect("usr")
     cur = con.cursor()
-    cur.execute("SELECT usuario, menssagem FROM mural ORDER BY id DESC")
+    cur.execute("SELECT usuario, menssagem FROM mural ORDER BY id ASC")
     mensagens = cur.fetchall()
     con.close()
 

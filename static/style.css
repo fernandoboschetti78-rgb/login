@@ -35,3 +35,11 @@ button:hover {
 .delete:hover {
     background-color: #7e0000;
 }
+
+#mural-box {
+    max-height: 55vh;
+    overflow-y: auto;
+    border: 1 px solid #555;
+    padding: 10px;
+    margin-top: 10px;
+}
